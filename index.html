@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f0d">
+<title>Forma</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Forma">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+#suggest,#sugOut,#alt,#altOut,#anRun,#anOut,#anProp,#m-text,[data-m="text"]{display:none!important}
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f5f3,#0b0f0d);--card:light-dark(#ffffff,#151b18);--card2:light-dark(#e9efeb,#1d2521);--ink:light-dark(#0f1a14,#e9f1ec);--mute:light-dark(#56655c,#8fa198);
+--line:light-dark(#d9e2dc,#26302b);--acc:#b9f08a;--accInk:light-dark(#2d7a3a,#b9f08a);--onAcc:#0f1a14;
+--p:light-dark(#2f6fe0,#7aa7ff);--c:light-dark(#b07800,#f2c14e);--f:light-dark(#8a3fd1,#c99bff);--bad:light-dark(#d23b40,#ff6b6b);--warn:light-dark(#a66b00,#f2c14e);--ok:light-dark(#2d7a3a,#b9f08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0;font-weight:800}
+h2{font-size:22px;margin-bottom:10px}h3{font-size:17px;margin:0 0 8px;font-weight:600}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-weight:600}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onAcc)}
+button.ghost{background:transparent}
+button.sm{min-height:36px;padding:0 10px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--accInk);outline-offset:2px}
+input,select,textarea{min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);width:100%}
+textarea{min-height:88px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
+details summary{cursor:pointer;color:var(--mute);min-height:32px}
+.scroll{overflow-x:auto}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{padding:calc(14px + env(safe-area-inset-top)) 0 6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font:800 28px/1 Archivo,sans-serif;letter-spacing:.02em;color:var(--accInk)}
+.sync{font-size:12px;color:var(--mute)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:2px}
+nav button{flex:1 1 0;max-width:120px;background:transparent;border:0;font-size:12px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:52px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected=true]{color:var(--accInk)}
+main{padding:8px 0 24px}
+section>*+*{margin-top:14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1 1 110px}
+.row>button{flex:0 0 auto}
+.mute{color:var(--mute);font-size:14px}
+.big{font:800 clamp(40px,11vw,60px)/1 Archivo,sans-serif;color:var(--accInk)}
+.hero{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:center}
+.daynav{display:flex;align-items:center;gap:8px}
+.daynav h2{flex:1;margin:0;font-size:18px;text-align:center}
+.bar{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;border-radius:6px}
+.bar b{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,var(--ink) 0 3px,transparent 3px 7px);opacity:.45}
+.mac{display:grid;grid-template-columns:6.5em minmax(0,1fr) 8.5em;gap:8px;align-items:center;font-size:14px;margin:7px 0}
+.mac span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.alert{border-radius:14px;padding:12px 14px;border:1px solid}
+.alert+.alert{margin-top:8px}
+.alert.bad{background:color-mix(in srgb,var(--bad) 13%,transparent);border-color:var(--bad)}
+.alert.warn{background:color-mix(in srgb,var(--warn) 13%,transparent);border-color:var(--warn)}
+.alert.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);border-color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:7px 5px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:500}
+.n{text-align:end;font-variant-numeric:tabular-nums}
+td input{min-height:36px;padding:4px 6px;width:5.5em;text-align:end}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);margin-inline-start:4px;vertical-align:middle}
+.meal{border-top:1px solid var(--line);padding:10px 0}
+.meal:first-child{border-top:0}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.tile{background:var(--card2);border-radius:14px;padding:12px}
+.tile b{display:block;font:800 26px/1.1 Archivo,sans-serif}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px}
+.day{border-radius:12px;padding:6px 4px;text-align:center;font-size:12px;border:1px solid var(--line);background:var(--bg);min-height:54px;font-weight:500}
+.day b{display:block;font-size:16px}
+.day.ok{background:color-mix(in srgb,var(--ok) 28%,var(--card))}
+.day.warn{background:color-mix(in srgb,var(--warn) 26%,var(--card))}
+.day.bad{background:color-mix(in srgb,var(--bad) 26%,var(--card))}
+.day.today{outline:3px solid var(--accInk)}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:240px;max-height:58vh;overflow-y:auto;padding:4px}
+.msg{padding:10px 14px;border-radius:16px;max-width:88%;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--acc);color:var(--onAcc)}
+.msg.a{align-self:flex-start;background:var(--card2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:36px;font-size:14px;font-weight:500;border-radius:99px}
+.sug{position:relative}
+.list{position:absolute;z-index:5;left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:12px;max-height:280px;overflow:auto;margin-top:4px;box-shadow:0 10px 30px #0005}
+.list button{display:block;width:100%;text-align:start;border:0;border-radius:0;font-weight:500;background:transparent}
+.list button:hover,.list button:focus{background:var(--card2)}
+.out{white-space:pre-wrap}
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0003}
+svg.ch text{fill:var(--mute);font-size:11px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;z-index:20;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 10px 30px #0006}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.mac{grid-template-columns:5.6em minmax(0,1fr) 7.6em}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap top"><div><div class="logo">FORMA</div><div class="mute" id="sub">Jurnal personal de recompoziție</div></div><span class="sync" id="sync">Se încarcă…</span></div></header>
+
+<main class="wrap">
+
+<!-- ASTAZI -->
+<section id="v-azi">
+ <div class="daynav"><button class="ghost" id="prevDay" aria-label="Ziua anterioară">‹</button><h2 id="dayTitle">Astăzi</h2><button class="ghost" id="nextDay" aria-label="Ziua următoare">›</button></div>
+ <div id="noProg" class="alert warn" hidden>Nu ai încă un program. Deschide <b>Program</b>, completează profilul și pornește cu 1–2 săptămâni de observare, fără restricții.</div>
+ <div class="card hero">
+  <div>
+   <div class="mute" id="leftLab">Proteine consumate</div>
+   <div class="big" id="left">—</div>
+   <div class="mute" id="leftSub"></div>
+  </div>
+  <div id="macs"></div>
+ </div>
+ <div id="dayAlert"></div>
+ <div class="grid">
+  <div class="card">
+   <div class="row" style="align-items:center"><h3 style="flex:1 1 auto;margin:0">Mesele zilei</h3><button class="pri" id="goAdd" style="flex:0 0 auto">+ Adaugă masă</button></div>
+   <div id="meals" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+   <h3>Restul zilei</h3>
+   <div class="row" style="align-items:center">
+    <div style="flex:1 1 auto"><div class="mute">Apă</div><b id="water" style="font:800 24px Archivo,sans-serif">0 ml</b></div>
+    <button id="w250">+250 ml</button><button id="w500">+500 ml</button><button class="ghost sm" id="w0" aria-label="Scade 250 ml">−</button>
+   </div>
+   <div id="todayWo" class="mute" style="margin-top:12px"></div>
+   <div class="row" style="margin-top:12px"><button id="suggest">Ce pot mânca la masa următoare?</button></div>
+   <p class="out" id="sugOut"></p>
+  </div>
+ </div>
+</section>
+
+<!-- MESE -->
+<section id="v-mese" hidden>
+ <div class="grid">
+  <div class="card">
+   <h2>Adaugă sau simulează o masă</h2>
+   <div class="row"><div><label for="mealName">Masa</label><select id="mealName"><option>Mic dejun</option><option>Prânz</option><option>După antrenament</option><option>Cină</option><option>Gustare</option></select></div><div><label for="mealDay">Ziua</label><input id="mealDay" type="date"></div></div>
+   <div class="seg" style="margin-top:12px" role="group" aria-label="Metoda de introducere">
+    <button data-m="text" aria-pressed="false">Scrie liber</button><button data-m="list" aria-pressed="true">Din listă</button><button data-m="saved" aria-pressed="false">Mese salvate</button>
+   </div>
+   <div id="m-text" style="margin-top:12px">
+    <label for="freeText">Scrie ce ai mâncat sau ce vrei să mănânci</label>
+    <textarea id="freeText" placeholder="ex: 4 ouă, 100 g brânză cottage, o felie de pâine și o cafea cu lapte și două lingurițe de zahăr"></textarea>
+    <div class="row" style="margin-top:8px"><button class="pri" id="parse">Claude, descompune masa</button></div>
+    <p class="mute" id="parseMsg">Claude identifică alimentele și cantitățile. Valorile vin din tabelul aplicației; ce nu e în tabel apare marcat ca estimare, ca să le verifici.</p>
+   </div>
+   <div id="m-list" style="margin-top:12px">
+    <div class="row">
+     <div class="sug" style="flex:3 1 200px"><label for="foodQ">Aliment</label><input id="foodQ" autocomplete="off" placeholder="caută: pui, orez, ouă"><div class="list" id="foodList" hidden></div></div>
+     <div style="flex:1 1 80px"><label for="foodG">Grame</label><input id="foodG" type="number" inputmode="decimal" min="1" value="100"></div>
+     <button id="addFood">Adaugă</button>
+    </div>
+    <details style="margin-top:10px"><summary>Produs de pe etichetă (valori la 100 g)</summary>
+     <div class="row" style="margin-top:8px">
+      <div style="flex:2 1 160px"><label for="cN">Denumire și marcă</label><input id="cN"></div>
+      <div><label for="cK">kcal</label><input id="cK" type="number" inputmode="decimal"></div>
+      <div><label for="cP">Proteine</label><input id="cP" type="number" inputmode="decimal"></div>
+      <div><label for="cC">Carbo</label><input id="cC" type="number" inputmode="decimal"></div>
+      <div><label for="cF">Grăsimi</label><input id="cF" type="number" inputmode="decimal"></div>
+      <div><label for="cFi">Fibre</label><input id="cFi" type="number" inputmode="decimal"></div>
+      <button id="cSave">Salvează produsul</button>
+     </div>
+    </details>
+   </div>
+   <div id="m-saved" style="margin-top:12px" hidden></div>
+  </div>
+  <div class="card" id="draftCard">
+   <h2>Simulare</h2>
+   <div id="draft"></div>
+  </div>
+ </div>
+</section>
+
+<!-- SALA -->
+<section id="v-sala" hidden>
+ <div class="daynav"><button class="ghost" id="prevDay2" aria-label="Ziua anterioară">‹</button><h2 id="salaTitle">Azi</h2><button class="ghost" id="nextDay2" aria-label="Ziua următoare">›</button></div>
+ <div class="grid">
+  <div class="card">
+   <h2>Serii</h2>
+   <div class="row">
+    <div style="flex:2 1 170px"><label for="exN">Exercițiu</label><input id="exN" list="exList" placeholder="ex: Împins cu gantere"><datalist id="exList"></datalist></div>
+    <div style="flex:1 1 120px"><label for="exG">Grupă</label><select id="exG"><option>Piept</option><option>Spate</option><option>Picioare</option><option>Umeri</option><option>Brațe</option><option>Abdomen</option><option>Fesieri</option></select></div>
+   </div>
+   <div class="row" style="margin-top:8px">
+    <div><label for="exKg">Kg</label><input id="exKg" type="number" inputmode="decimal" step="0.5"></div>
+    <div><label for="exR">Repetări</label><input id="exR" type="number" inputmode="numeric"></div>
+    <div><label for="exRir">RIR (opțional)</label><input id="exRir" type="number" inputmode="numeric" placeholder="0 = epuizare"></div>
+    <button class="pri" id="exAdd">Adaugă seria</button>
+   </div>
+   <div class="row" style="margin-top:10px"><button id="repeatWo">Repetă ultimul antrenament de <span id="repG">piept</span></button><button class="ghost" id="restDay">Zi de odihnă</button></div>
+   <div id="sets" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+   <h2>Cardio</h2>
+   <div class="row">
+    <div style="flex:2 1 160px"><label for="caT">Activitate</label><input id="caT" list="caList" placeholder="ex: bandă înclinată"><datalist id="caList"><option value="Bandă înclinată"><option value="Bicicletă"><option value="Mers rapid afară"><option value="Eliptică"><option value="Stepper"></datalist></div>
+    <div><label for="caM">Minute</label><input id="caM" type="number" inputmode="numeric"></div>
+   </div>
+   <div class="row" style="margin-top:8px">
+    <div><label for="caV">Viteză km/h</label><input id="caV" type="number" inputmode="decimal" step="0.1"></div>
+    <div><label for="caI">Înclinație %</label><input id="caI" type="number" inputmode="decimal"></div>
+    <div><label for="caD">Distanță km</label><input id="caD" type="number" inputmode="decimal" step="0.1"></div>
+    <div><label for="caE">Efort 1–10</label><input id="caE" type="number" inputmode="numeric"></div>
+    <div><label for="caH">Puls mediu</label><input id="caH" type="number" inputmode="numeric"></div>
+    <button id="caAdd">Adaugă</button>
+   </div>
+   <div id="cardio" style="margin-top:12px"></div>
+   <p class="mute">Caloriile afișate de aparate sunt aproximative și nu se scad din jurnalul alimentar.</p>
+  </div>
+ </div>
+ <div class="card"><h2>Recorduri și forță</h2><p class="mute">Cel mai bun set și 1RM estimat (Epley) pentru fiecare exercițiu. Dacă forța crește în timp ce talia scade, recompoziția merge.</p><div id="prs"></div></div>
+</section>
+
+<!-- PROGRES -->
+<section id="v-progres" hidden>
+ <div class="grid">
+  <div class="card">
+   <h2>Măsurători <span class="mute" id="corpDay"></span></h2>
+   <div class="row">
+    <div><label for="bW">Greutate dimineața (kg)</label><input id="bW" type="number" inputmode="decimal" step="0.1"></div>
+    <div><label for="bT">Talie la buric (cm)</label><input id="bT" type="number" inputmode="decimal" step="0.5"></div>
+   </div>
+   <div class="row" style="margin-top:8px">
+    <div><label for="bS">Somn (ore)</label><input id="bS" type="number" inputmode="decimal" step="0.5"></div>
+    <div><label for="bSq">Calitate somn 1–5</label><select id="bSq"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+    <div><label for="bE">Energie 1–5</label><select id="bE"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+    <div><label for="bR">Recuperare 1–5</label><select id="bR"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+   </div>
+   <div style="margin-top:8px"><label for="bD">Digestie și observații</label><input id="bD" placeholder="ex: balonare după prânz"></div>
+   <div class="row" style="margin-top:12px"><button class="pri" id="bSave">Salvează</button><span class="mute" id="bMsg"></span></div>
+   <p class="mute">Cântărește-te dimineața, după toaletă, înainte de micul dejun. Talia: banda la nivelul buricului, la final de expirație.</p>
+  </div>
+  <div class="card">
+   <div class="seg" role="group" aria-label="Grafic" id="chSeg">
+    <button data-c="w" aria-pressed="true">Greutate</button><button data-c="t" aria-pressed="false">Talie</button><button data-c="p" aria-pressed="false">Proteine</button><button data-c="k" aria-pressed="false">Calorii</button><button data-c="ca" aria-pressed="false">Cardio</button>
+   </div>
+   <svg class="ch" id="chart" width="100%" height="230" role="img" aria-label="Grafic de progres" style="margin-top:10px"></svg>
+   <p class="mute" id="chartNote"></p>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Ultimele 7 zile</h2>
+  <div class="tiles" id="week"></div>
+  <div class="row" style="margin-top:14px"><button class="pri" id="anRun">Claude, analizează săptămâna</button></div>
+  <p class="out" id="anOut"></p>
+  <div id="anProp"></div>
+ </div>
+</section>
+
+<!-- CLAUDE -->
+<section id="v-claude" hidden>
+ <div class="card">
+  <h2>Claude</h2>
+  <p class="mute">Vede programul tău și jurnalul ultimelor 14 zile. Răspunde doar când îl întrebi.</p>
+  <div class="chips" id="chips"></div>
+  <div class="chat" id="chatBox" style="margin-top:10px"></div>
+  <form id="chatForm" class="row" style="margin-top:10px">
+   <div style="flex:1 1 220px"><label for="chatIn">Mesaj</label><textarea id="chatIn" placeholder="Scrie o întrebare"></textarea></div>
+   <div style="flex:0 0 auto;display:grid;gap:8px"><button class="pri" type="submit" id="chatSend">Trimite</button><button type="button" class="ghost" id="chatClear">Șterge discuția</button></div>
+  </form>
+ </div>
+</section>
+
+<!-- PROGRAM -->
+<section id="v-plan" hidden>
+ <div class="grid">
+  <div class="card">
+   <h2>Profil</h2>
+   <div class="row">
+    <div><label for="pSex">Sex</label><select id="pSex"><option value="m">Bărbat</option><option value="f">Femeie</option></select></div>
+    <div><label for="pAge">Vârstă</label><input id="pAge" type="number" inputmode="numeric"></div>
+    <div><label for="pH">Înălțime cm</label><input id="pH" type="number" inputmode="decimal"></div>
+    <div><label for="pW">Greutate kg</label><input id="pW" type="number" inputmode="decimal" step="0.1"></div>
+   </div>
+   <div class="row" style="margin-top:8px">
+    <div style="flex:2 1 200px"><label for="pAct">Activitate</label><select id="pAct"><option value="1.375">Sală 3 zile, restul sedentar</option><option value="1.465" selected>Sală 4–5 zile, restul sedentar</option><option value="1.55">Sală 5 zile + cardio</option><option value="1.725">Sală 6 zile sau job fizic</option></select></div>
+    <button id="calc">Calculează orientativ</button>
+   </div>
+   <p class="mute" id="calcOut">Un calcul de pornire (Mifflin-St Jeor). Necesarul real se vede după 1–2 săptămâni de observare: dacă greutatea stă pe loc, caloriile medii din jurnal sunt necesarul tău.</p>
+  </div>
+  <div class="card">
+   <h2>Programul curent</h2>
+   <div class="row">
+    <div style="flex:2 1 200px"><label for="gName">Nume</label><input id="gName" placeholder="ex: Recompoziție, luna 1"></div>
+    <div><label for="gMode">Tip</label><select id="gMode"><option value="obs">Observare (fără limită de calorii)</option><option value="t">Cu ținte de calorii</option></select></div>
+   </div>
+   <div class="row" style="margin-top:8px">
+    <div><label for="gStart">Început</label><input id="gStart" type="date"></div>
+    <div><label for="gEnd">Sfârșit</label><input id="gEnd" type="date"></div>
+   </div>
+   <div class="row" style="margin-top:8px">
+    <div><label for="tK">Calorii</label><input id="tK" type="number" inputmode="numeric"></div>
+    <div><label for="tP">Proteine g</label><input id="tP" type="number" inputmode="numeric" value="150"></div>
+    <div><label for="tC">Carbo g</label><input id="tC" type="number" inputmode="numeric"></div>
+    <div><label for="tF">Grăsimi g</label><input id="tF" type="number" inputmode="numeric"></div>
+   </div>
+   <div class="row" style="margin-top:8px">
+    <div><label for="gWo">Antrenamente / săpt.</label><input id="gWo" type="number" inputmode="numeric" value="5"></div>
+    <div><label for="gCa">Cardio min / săpt.</label><input id="gCa" type="number" inputmode="numeric" value="150"></div>
+    <div><label for="gTol">Toleranță kcal</label><input id="gTol" type="number" inputmode="numeric" value="100"></div>
+   </div>
+   <div class="row" style="margin-top:8px">
+    <div><label for="gW0">Greutate inițială</label><input id="gW0" type="number" inputmode="decimal" step="0.1"></div>
+    <div><label for="gT0">Talie inițială cm</label><input id="gT0" type="number" inputmode="decimal" step="0.5"></div>
+   </div>
+   <div style="margin-top:8px"><label for="gGoal">Obiectiv și observații</label><textarea id="gGoal" placeholder="ex: mai puțină grăsime pe abdomen, păstrez și cresc masa musculară, adaug cardio progresiv"></textarea></div>
+   <div class="row" style="margin-top:12px"><button class="pri" id="saveProg">Salvează programul</button><span class="mute" id="progMsg"></span></div>
+  </div>
+ </div>
+ <div class="card">
+  <h2 id="planTitle">Zilele programului</h2>
+  <p class="mute">Verde: în țintă. Galben: abatere mică. Roșu: depășire mare. Gri: neînregistrat (nu se socotește ca zero). Apasă o zi ca să o deschizi.</p>
+  <div class="days" id="days"></div>
+ </div>
+ <div class="card"><h2>Istoricul modificărilor</h2><div id="hist" class="mute">Nicio modificare încă.</div></div>
+ <div class="card"><h2>Backup</h2><p class="mute">Datele stau doar în Safari, pe acest telefon. Fă din când în când un backup: dacă ștergi datele din Safari sau schimbi telefonul, le încarci înapoi din fișier.</p><div class="row" style="margin-top:10px"><button class="pri" id="bkOut">Salvează backup</button><button id="bkIn">Încarcă backup</button><input type="file" id="bkFile" accept="application/json,.json" hidden></div><p class="mute" id="bkMsg"></p></div>
+ <p class="mute">Datele tale se salvează doar pe acest telefon. Estimările nu înlocuiesc sfatul medicului; pentru abdomenul tare și proeminent de mai mulți ani merită un consult la medicul de familie.</p>
+</section>
+</main>
+
+<nav role="tablist" id="tabs"></nav>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r0=n=>Math.round(+n||0),r1=n=>Math.round((+n||0)*10)/10;
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const today=()=>iso(new Date());
+const fmtD=s=>parse(s).toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long'});
+const fmtS=s=>parse(s).toLocaleDateString('ro-RO',{day:'numeric',month:'short'});
+const uid=()=>Math.random().toString(36).slice(2,9);
+const num=v=>v===''||v==null?null:+v;
+
+// Valori medii la 100 g (gătit unde scrie): kcal, proteine, carbo, grăsimi, fibre. Surse orientative: tabele de compoziție (CoFID/USDA).
+const FOODS=[
+['Ou întreg (1 buc ≈ 50 g)',143,12.6,0.7,9.5,0],['Albuș de ou',52,11,0.7,0.2,0],['Brânză cottage',98,11,3.4,4.3,0],['Brânză de vaci',98,11,3.4,4.3,0],
+['Telemea de vacă',264,17,2,21,0],['Cașcaval',356,25,1.3,28,0],['Mozzarella',254,22,2,17,0],['Șuncă de porc (feliată)',145,21,1.5,6,0],['Bacon',458,14,1.4,45,0],
+['Iaurt grecesc 2%',73,10,3.9,2,0],['Iaurt grecesc 10%',133,5,3.6,10,0],['Lapte 1,5%',47,3.4,4.9,1.5,0],['Lapte 3,5%',64,3.3,4.7,3.5,0],['Skyr',63,11,4,0.2,0],
+['Piept de pui (gătit)',165,31,0,3.6,0],['Pulpă de pui fără piele (gătită)',177,24,0,8.5,0],['Piept de curcan (gătit)',135,30,0,1,0],
+['Vită slabă (gătită)',187,26,0,9,0],['Carne tocată vită 10% (gătită)',217,26,0,12,0],['Mușchi de porc (gătit)',143,26,0,3.5,0],['Ceafă de porc (gătită)',250,24,0,17,0],
+['Somon (gătit)',208,20,0,13,0],['Ton în apă (scurs)',116,26,0,1,0],['Cod (gătit)',105,23,0,0.9,0],['Creveți (gătiți)',99,24,0.2,0.3,0],
+['Orez alb (fiert)',130,2.7,28,0.3,0.4],['Orez basmati (fiert)',121,3.5,25,0.4,0.4],['Orez crud',360,7,79,0.6,1.3],['Paste (fierte)',158,5.8,31,0.9,1.8],['Paste crude',371,13,75,1.5,3.2],
+['Cartofi (fierți)',87,1.9,20,0.1,1.8],['Cartofi prăjiți',312,3.4,41,15,3.8],['Cartofi dulci (copți)',90,2,20.7,0.2,3.3],['Mămăligă',70,1.6,15,0.3,1],
+['Fulgi de ovăz',379,13,67,6.5,10],['Pâine albă (1 felie ≈ 30 g)',265,9,49,3.2,2.7],['Pâine integrală (1 felie ≈ 35 g)',247,13,41,3.4,7],['Lipie / tortilla',306,8,51,7.5,3],
+['Fasole boabe (fiartă)',127,8.7,22.8,0.5,6.4],['Linte (fiartă)',116,9,20,0.4,7.9],['Năut (fiert)',164,8.9,27,2.6,7.6],
+['Banană (1 buc ≈ 120 g)',89,1.1,23,0.3,2.6],['Măr',52,0.3,14,0.2,2.4],['Portocală',47,0.9,12,0.1,2.4],['Fructe de pădure',50,0.8,12,0.3,4],['Struguri',69,0.7,18,0.2,0.9],
+['Roșie',18,0.9,3.9,0.2,1.2],['Castravete',15,0.7,3.6,0.1,0.5],['Ardei gras',26,1,6,0.3,2.1],['Broccoli',34,2.8,7,0.4,2.6],['Salată verde',15,1.4,2.9,0.2,1.3],
+['Legume mixte (gătite)',60,2.5,11,0.5,3.5],['Murături în oțet',12,0.5,2,0.1,1],['Varză murată',19,0.9,4.3,0.1,2.9],['Ciuperci',22,3.1,3.3,0.3,1],
+['Avocado',160,2,8.5,14.7,6.7],['Nuci (1 miez întreg ≈ 7 g)',654,15,14,65,6.7],['Migdale',579,21,22,50,12.5],['Unt de arahide',588,25,20,50,6],
+['Ulei de măsline (1 lingură ≈ 10 g)',884,0,0,100,0],['Unt',717,0.9,0.1,81,0],['Smântână 20%',204,2.7,3.5,20,0],
+['Miere (1 lingură ≈ 20 g)',304,0.3,82,0,0],['Zahăr (1 linguriță ≈ 5 g)',400,0,100,0,0],['Scorțișoară',247,4,81,1.2,53],['Cafea neagră',2,0.3,0,0,0],
+['Ciocolată neagră 70%',598,7.8,46,43,11],['Biscuiți',480,6,68,20,2],['Suc carbogazos cu zahăr',42,0,10.6,0,0],['Suc de portocale',45,0.7,10.4,0.2,0.2],
+['Sarmale (porc, cu orez)',170,9,8,11,1.5],['Ciorbă de legume',35,1.2,5,1,1],['Ciorbă de perișoare',60,4,5,2.5,0.8],['Pizza',266,11,33,10,2.3]
+].map(([n,k,p,c,f,fi])=>({n,k,p,c,f,fi}));
+
+let S={profile:{},days:{},chat:[]};
+let cur=today(),tab='azi',draft=[],picked=null,store=null,userId=null,chartKey='w',method='list';
+
+// ---------- stocare ----------
+const LS='forma:';
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(LS+k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
+const queue={};
+const setSync=t=>$('sync').textContent=t;
+function save(key,val){
+ lsSet(key,val);
+ if(!store)return;
+ clearTimeout(queue[key]);
+ queue[key]=setTimeout(async()=>{
+  try{await store.doc('forma/'+key).set(JSON.parse(JSON.stringify(val)));setSync('Salvat')}
+  catch(e){setSync('Salvat doar pe acest telefon')}
+ },400);
+}
+const blank=()=>({meals:[],sets:[],cardio:[],body:{},water:0,rest:false});
+const day=d=>S.days[d]||(S.days[d]=blank());
+const has=d=>!!S.days[d];
+const saveDay=d=>save('d-'+d,day(d));
+const saveProfile=()=>save('profile',S.profile);
+function loadLocal(){
+ S.profile=lsGet('profile')||{};S.chat=lsGet('chat')?.m||[];
+ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(LS+'d-'))S.days[k.slice(LS.length+2)]={...blank(),...lsGet(k.slice(LS.length))}}}catch(e){}
+}
+async function loadRemote(){
+ try{
+  const db=null;
+  if(!db){setSync('Salvat pe acest telefon');return}
+  const timer=setTimeout(()=>setSync('Conexiune lentă'),10000);
+  const snap=await db.collection('forma').get();
+  clearTimeout(timer);
+  store=db;
+  if(snap.docs.length){
+   const remote={};snap.docs.forEach(d=>remote[d.id]=d.data());
+   if(remote.profile)S.profile=JSON.parse(JSON.stringify(remote.profile));
+   if(remote.chat)S.chat=[...(remote.chat.m||[])];
+   for(const k in remote)if(k.startsWith('d-'))S.days[k.slice(2)]={...blank(),...JSON.parse(JSON.stringify(remote[k]))};
+  }else if(!snap.metadata?.fromCache){
+   if(Object.keys(S.profile).length)saveProfile();
+   for(const d in S.days)saveDay(d);
+   if(S.chat.length)save('chat',{m:S.chat});
+  }
+  setSync('Sincronizat');
+  renderAll();
+ }catch(e){setSync('Salvat pe acest telefon')}
+}
+
+// ---------- calcule ----------
+const P=()=>S.profile.prog||null;
+const T=()=>{const p=P();if(!p)return null;return{k:p.mode==='t'?+p.k||0:0,p:+p.p||0,c:p.mode==='t'?+p.c||0:0,f:p.mode==='t'?+p.f||0:0}};
+const tol=()=>+P()?.tol||100;
+const sum=items=>items.reduce((a,x)=>({k:a.k+(+x.k||0),p:a.p+(+x.p||0),c:a.c+(+x.c||0),f:a.f+(+x.f||0),fi:a.fi+(+x.fi||0)}),{k:0,p:0,c:0,f:0,fi:0});
+const dayTot=d=>sum((S.days[d]?.meals||[]).flatMap(m=>m.items));
+const per100=x=>({n:x.n,k:x.k/x.g*100,p:x.p/x.g*100,c:x.c/x.g*100,f:x.f/x.g*100,fi:(x.fi||0)/x.g*100,src:x.src});
+const portion=(f,g,src)=>({n:f.n,g:+g,k:f.k*g/100,p:f.p*g/100,c:f.c*g/100,f:f.f*g/100,fi:(f.fi||0)*g/100,src:src||f.src||'tabel'});
+const logged=d=>(S.days[d]?.meals||[]).length>0;
+function status(d){
+ const t=T();if(!t||!logged(d))return'';
+ const tot=dayTot(d);
+ if(t.k){if(tot.k>t.k+tol()*3)return'bad';if(Math.abs(tot.k-t.k)<=tol())return tot.p>=t.p*0.9?'ok':'warn';return'warn'}
+ return tot.p>=t.p*0.9?'ok':'warn';
+}
+const planDay=d=>{const p=P();if(!p?.start)return 0;const n=Math.round((parse(d)-parse(p.start))/864e5)+1,len=p.end?Math.round((parse(p.end)-parse(p.start))/864e5)+1:30;return n>=1&&n<=len?n:0};
+const planLen=()=>{const p=P();return p?.start&&p?.end?Math.round((parse(p.end)-parse(p.start))/864e5)+1:30};
+
+function macroRows(tot,t,extra){
+ const L=[['Calorii','k','var(--accInk)',''],['Proteine','p','var(--p)',' g'],['Carbo','c','var(--c)',' g'],['Grăsimi','f','var(--f)',' g']];
+ let h=L.map(([lab,key,col,u])=>{
+  const tv=t?t[key]:0,v=tot[key],e=extra?extra[key]:0;
+  const w=tv?Math.min(100,v/tv*100):0,we=tv?Math.max(0,Math.min(100-w,e/tv*100)):0;
+  const over=tv&&key!=='p'&&v+e>tv+(key==='k'?tol():tv*0.1);
+  return `<div class="mac"><span>${lab}</span><div class="bar"><i style="width:${w}%;background:${over?'var(--bad)':col}"></i>${e&&tv?`<b style="left:${w}%;width:${we}%"></b>`:''}</div><span>${r0(v+e)}${tv?' / '+r0(tv):''}${u}</span></div>`;
+ }).join('');
+ if(tot.fi||(extra&&extra.fi))h+=`<div class="mac"><span>Fibre</span><span class="mute">din alimentele cu date</span><span>${r0(tot.fi+(extra?extra.fi:0))} g</span></div>`;
+ return h;
+}
+
+// ---------- tab-uri ----------
+const IC={azi:'<path d="M3 11l9-8 9 8v10H3z"/><path d="M9 21v-7h6v7"/>',mese:'<path d="M7 3v8a3 3 0 0 0 3 3v7M7 3v5M10 3v5M13 3v5M18 3c-2 0-3 2-3 6v4h3v8"/>',sala:'<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',progres:'<path d="M3 20h18"/><path d="M5 16l5-5 4 3 6-7"/>',claude:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',plan:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>'};
+const TABS=[['azi','Astăzi'],['mese','Mese'],['sala','Sală'],['progres','Progres'],['plan','Program']];
+$('tabs').innerHTML=TABS.map(([id,l])=>`<button role="tab" data-t="${id}" id="tab-${id}" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[id]}</svg>${l}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
+function go(t){tab=t;TABS.forEach(([id])=>{$('v-'+id).hidden=id!==t;$('tab-'+id).setAttribute('aria-selected',id===t)});if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);scrollTo(0,0);renderAll();snap()}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)&&h!==tab)go(h)});
+function toast(msg,undoFn){
+ document.querySelector('.toast')?.remove();
+ const el=document.createElement('div');el.className='toast';
+ el.innerHTML=`<span style="flex:1">${esc(msg)}</span>${undoFn?'<button class="sm">Anulează</button>':''}`;
+ if(undoFn)el.querySelector('button').onclick=()=>{undoFn();el.remove()};
+ document.body.appendChild(el);setTimeout(()=>el.remove(),6000);
+}
+
+// ---------- ASTAZI ----------
+function renderAzi(){
+ const t=T(),tot=dayTot(cur),p=P();
+ $('dayTitle').textContent=(cur===today()?'Astăzi, ':'')+fmtD(cur);
+ $('noProg').hidden=!!p;
+ if(t&&t.k){
+  const left=t.k-tot.k;
+  $('leftLab').textContent='Mai ai de mâncat';
+  $('left').textContent=left>=0?r0(left)+' kcal':r0(-left)+' kcal peste';
+  $('left').style.color=left<-tol()?'var(--bad)':'';
+  $('leftSub').textContent=`${r0(tot.p)} / ${r0(t.p)} g proteine`+(planDay(cur)?` · ziua ${planDay(cur)} din ${planLen()}`:'');
+ }else{
+  $('leftLab').textContent='Proteine consumate';
+  $('left').textContent=r0(tot.p)+' g';$('left').style.color='';
+  $('leftSub').textContent=(t?`din ${r0(t.p)} g · ${r0(tot.k)} kcal`:`${r0(tot.k)} kcal`)+(p?.mode==='obs'?' · perioadă de observare':'')+(planDay(cur)?` · ziua ${planDay(cur)} din ${planLen()}`:'');
+ }
+ $('macs').innerHTML=macroRows(tot,t);
+ let a='';
+ if(t){
+  const h=new Date().getHours(),isT=cur===today();
+  if(t.k&&tot.k>t.k+tol())a+=`<div class="alert bad">Ai trecut de ținta de calorii cu ${r0(tot.k-t.k)} kcal. Nu sări peste mese și nu compensa cu sport: alege mai departe proteine slabe și legume, iar mâine continui normal. Ținta e un reper, nu o limită medicală.</div>`;
+  else if(t.k&&tot.k>t.k*0.9)a+=`<div class="alert warn">Ești aproape de țintă: mai ai ${r0(t.k-tot.k)} kcal.</div>`;
+  if(isT&&h>=16&&tot.p<t.p*0.6)a+=`<div class="alert warn">E după-amiază și ai ${r0(tot.p)} g proteine din ${r0(t.p)}. Pune o sursă de proteine la fiecare masă rămasă.</div>`;
+ }
+ const est=(S.days[cur]?.meals||[]).flatMap(m=>m.items).filter(x=>x.src==='estimare').length;
+ if(est)a+=`<div class="alert warn">${est} ${est>1?'alimente au':'aliment are'} valori estimate, nu confirmate. Totalul zilei e aproximativ.</div>`;
+ $('dayAlert').innerHTML=a;
+ renderMeals();
+ const d=S.days[cur]||blank();
+ $('water').textContent=r0(d.water)+' ml';
+ const sets=d.sets||[],ca=d.cardio||[];
+ $('todayWo').textContent=d.rest?'Zi de odihnă.':sets.length||ca.length?`Sală: ${[...new Set(sets.map(s=>s.grp))].join(', ')||'—'} · ${sets.length} serii${ca.length?` · cardio ${ca.reduce((a,c)=>a+(+c.min||0),0)} min`:''}`:'Niciun antrenament înregistrat azi.';
+}
+function renderMeals(){
+ const m=S.days[cur]?.meals||[];
+ if(!m.length){$('meals').innerHTML='<p class="mute">Nicio masă încă. Apasă „Adaugă masă” și scrie liber ce ai mâncat.</p>';return}
+ $('meals').innerHTML=m.map((x,i)=>{const s=sum(x.items);return `<div class="meal">
+  <div class="row" style="align-items:center"><b style="flex:1 1 auto">${esc(x.n)} <span class="mute">${esc(x.time||'')}</span></b><span style="flex:0 0 auto" class="mute">${r0(s.k)} kcal · <b style="color:var(--ink)">${r0(s.p)} g P</b></span></div>
+  <div class="mute">${x.items.map(it=>esc(it.n)+' '+r0(it.g)+' g'+(it.src==='estimare'?' (estimat)':'')).join(', ')}</div>
+  <div class="row" style="margin-top:6px"><button class="sm ghost" data-ed="${i}">Editează</button><button class="sm ghost" data-sv="${i}">Salvează ca masă frecventă</button><button class="sm ghost" data-dm="${i}">Șterge</button></div></div>`}).join('');
+ $('meals').querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dm,gone=day(cur).meals.splice(i,1)[0];saveDay(cur);renderAzi();toast('Masa a fost ștearsă.',()=>{day(cur).meals.splice(i,0,gone);saveDay(cur);renderAzi()})});
+ $('meals').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ed,ml=day(cur).meals.splice(i,1)[0];saveDay(cur);draft=ml.items.map(x=>({...x}));$('mealName').value=ml.n;$('mealDay').value=cur;go('mese');toast('Masa e acum în simulare. Modific-o și confirm-o din nou.')});
+ $('meals').querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const ml=day(cur).meals[+b.dataset.sv];const name=ml.n+' · '+ml.items.slice(0,3).map(x=>x.n.split(' (')[0]).join(', ');S.profile.saved=[{id:uid(),n:name,items:ml.items.map(x=>({...x}))},...(S.profile.saved||[])].slice(0,40);saveProfile();toast('Salvată în „Mese salvate”.')});
+}
+const shiftDay=n=>{cur=addD(cur,n);renderAll()};
+$('prevDay').onclick=()=>shiftDay(-1);$('nextDay').onclick=()=>shiftDay(1);
+$('prevDay2').onclick=()=>shiftDay(-1);$('nextDay2').onclick=()=>shiftDay(1);
+$('goAdd').onclick=()=>{$('mealDay').value=cur;go('mese')};
+const water=n=>{const d=day(cur);d.water=Math.max(0,(+d.water||0)+n);saveDay(cur);renderAzi()};
+$('w250').onclick=()=>water(250);$('w500').onclick=()=>water(500);$('w0').onclick=()=>water(-250);
+
+// ---------- MESE ----------
+document.querySelectorAll('.seg [data-m]').forEach(b=>b.onclick=()=>{method=b.dataset.m;document.querySelectorAll('.seg [data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));['text','list','saved'].forEach(m=>$('m-'+m).hidden=m!==method);if(method==='saved')renderSaved()});
+const allFoods=()=>[...(S.profile.custom||[]),...FOODS];
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function showList(){
+ const q=norm($('foodQ').value.trim()).split(/\s+/).filter(Boolean);
+ const res=allFoods().filter(f=>q.every(w=>norm(f.n).includes(w))).slice(0,14);
+ $('foodList').innerHTML=res.map((f,i)=>`<button type="button" data-i="${i}">${esc(f.n)} <span class="mute">· ${r0(f.k)} kcal, ${r1(f.p)} g P</span></button>`).join('');
+ $('foodList').hidden=!res.length;$('foodList')._res=res;
+}
+$('foodQ').addEventListener('input',()=>{picked=null;showList()});
+$('foodQ').addEventListener('focus',showList);
+$('foodQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const r=$('foodList')._res;if(r&&r[0])pick(r[0])}if(e.key==='Escape')$('foodList').hidden=true});
+$('foodList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick($('foodList')._res[+b.dataset.i])});
+document.addEventListener('click',e=>{if(!e.target.closest('.sug'))$('foodList').hidden=true});
+function pick(f){picked=f;$('foodQ').value=f.n;$('foodList').hidden=true;const m=f.n.match(/≈ (\d+) g/);$('foodG').value=m?m[1]:100;$('foodG').focus();$('foodG').select()}
+$('addFood').onclick=()=>{
+ const f=picked||allFoods().find(x=>norm(x.n)===norm($('foodQ').value.trim())),g=+$('foodG').value;
+ if(!f){$('foodQ').focus();showList();return}if(!(g>0)){$('foodG').focus();return}
+ draft.push(portion(f,g,f.custom?'etichetă':'tabel'));picked=null;$('foodQ').value='';$('foodG').value=100;renderDraft();snap();$('foodQ').focus();
+};
+$('cSave').onclick=()=>{
+ const n=$('cN').value.trim();if(!n){$('cN').focus();return}
+ const f={n,k:+$('cK').value||0,p:+$('cP').value||0,c:+$('cC').value||0,f:+$('cF').value||0,fi:+$('cFi').value||0,custom:true};
+ S.profile.custom=[f,...(S.profile.custom||[]).filter(x=>x.n!==n)];saveProfile();
+ ['cN','cK','cP','cC','cF','cFi'].forEach(i=>$(i).value='');pick(f);
+};
+function renderSaved(){
+ const s=S.profile.saved||[];
+ $('m-saved').innerHTML=s.length?s.map((m,i)=>{const t=sum(m.items);return `<div class="meal row" style="align-items:center"><div style="flex:1 1 200px">${esc(m.n)}<div class="mute">${r0(t.k)} kcal · ${r0(t.p)} g proteine</div></div><button class="sm" data-us="${i}">Folosește</button><button class="sm ghost" data-ds="${i}" aria-label="Șterge masa salvată">Șterge</button></div>`}).join(''):'<p class="mute">Nicio masă salvată. Din „Astăzi”, la orice masă, apasă „Salvează ca masă frecventă”.</p>';
+ $('m-saved').querySelectorAll('[data-us]').forEach(b=>b.onclick=()=>{draft.push(...s[+b.dataset.us].items.map(x=>({...x})));renderDraft();snap()});
+ $('m-saved').querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ds,g=s.splice(i,1)[0];saveProfile();renderSaved();toast('Masa salvată a fost ștearsă.',()=>{s.splice(i,0,g);saveProfile();renderSaved()})});
+}
+
+function renderDraft(){
+ const md=$('mealDay').value||cur;
+ if(!draft.length){$('draft').innerHTML='<p class="mute">Adaugă alimentele mesei. Până nu confirmi, nimic nu intră în jurnal: vezi doar cum ar arăta ziua după masa asta.</p>';return}
+ const t=T(),tot=dayTot(md),d=sum(draft),after={k:tot.k+d.k,p:tot.p+d.p,c:tot.c+d.c,f:tot.f+d.f,fi:tot.fi+d.fi};
+ let warn='';
+ if(t){
+  if(t.k){
+   const over=after.k-t.k,left=t.k-tot.k;
+   if(over>tol())warn+=`<div class="alert bad"><b>Cu masa asta treci de țintă cu ${r0(over)} kcal</b> (total ${r0(after.k)} din ${r0(t.k)}). ${left>50?`Ți-au mai rămas ${r0(left)} kcal: pot micșora cantitățile păstrând proteinele, sau o poți înregistra așa cum e.`:'Poți reduce cantitățile, cere o alternativă lui Claude sau o poți înregistra așa cum e.'}</div>`;
+   else if(over>0)warn+=`<div class="alert warn">Ajungi la ${r0(over)} kcal peste țintă, în toleranța ta de ${tol()} kcal.</div>`;
+   else warn+=`<div class="alert ok">Intri în țintă. După masă mai ai ${r0(-over)} kcal.</div>`;
+   if(t.f&&after.f>t.f*1.15)warn+=`<div class="alert warn">Grăsimile ajung la ${r0(after.f)} g din ${r0(t.f)} g. Verifică uleiul, brânzeturile, nucile.</div>`;
+  }
+  const pl=t.p-after.p;
+  if(d.p<20&&pl>30)warn+=`<div class="alert warn">Masa are doar ${r0(d.p)} g proteine și mai ai ${r0(pl)} g de recuperat azi. Adaugă ouă, iaurt grecesc, carne sau pește.</div>`;
+ }
+ const est=draft.filter(x=>x.src==='estimare').length;
+ if(est)warn+=`<div class="alert warn">${est} ${est>1?'alimente au':'aliment are'} valori estimate de Claude. Verifică gramajele înainte să confirmi.</div>`;
+ const canFit=t&&t.k&&after.k-t.k>tol()&&t.k-tot.k>50;
+ $('draft').innerHTML=`<div class="mute">${esc($('mealName').value)} · ${esc(fmtD(md))}</div>
+ <table class="stack"><thead><tr><th>Aliment</th><th class="n">Grame</th><th class="n">kcal</th><th class="n">P</th><th class="n">C</th><th class="n">G</th><th></th></tr></thead><tbody>
+ ${draft.map((x,i)=>`<tr><td>${esc(x.n)}${x.src==='estimare'?'<span class="tag">estimare</span>':''}</td><td class="n"><input type="number" inputmode="decimal" min="0" value="${r0(x.g)}" data-g="${i}" aria-label="Grame ${esc(x.n)}"></td><td class="n">${r0(x.k)}</td><td class="n">${r1(x.p)}</td><td class="n">${r1(x.c)}</td><td class="n">${r1(x.f)}</td><td><button class="sm ghost" data-del="${i}">Scoate</button></td></tr>`).join('')}
+ <tr><td><b>Total masă</b></td><td></td><td class="n"><b>${r0(d.k)}</b></td><td class="n"><b>${r1(d.p)}</b></td><td class="n"><b>${r1(d.c)}</b></td><td class="n"><b>${r1(d.f)}</b></td><td></td></tr></tbody></table>
+ <h3 style="margin-top:14px">Ziua după această masă</h3>${macroRows(tot,t,d)}
+ <div style="margin-top:10px">${warn}</div>
+ <div class="row" style="margin-top:12px">${canFit?'<button class="pri" id="fit">Ajustează cantitățile</button>':''}<button class="${canFit?'':'pri'}" id="eat">${canFit?'Înregistrează așa':'Confirmă masa'}</button><button id="alt">Alternativă de la Claude</button><button class="ghost" id="clr">Renunț la simulare</button></div>
+ <p class="out" id="altOut"></p>`;
+ $('draft').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{draft.splice(+b.dataset.del,1);renderDraft();snap()});
+ $('draft').querySelectorAll('[data-g]').forEach(inp=>inp.onchange=()=>{const i=+inp.dataset.g,g=+inp.value;if(!(g>=0))return;const x=draft[i];draft[i]=x.g?portion(per100(x),g,x.src):x;renderDraft();snap()});
+ if(canFit)$('fit').onclick=fitDraft;
+ $('eat').onclick=eat;$('clr').onclick=()=>{draft=[];renderDraft();snap()};
+ $('alt').onclick=altMeal;
+}
+function fitDraft(){
+ const md=$('mealDay').value||cur,t=T(),left=t.k-dayTot(md).k;let need=sum(draft).k-left;
+ const order=draft.map((x,i)=>({i,ratio:x.k?x.p*4/x.k:1})).sort((a,b)=>a.ratio-b.ratio);
+ for(const {i,ratio} of order){
+  if(need<=0)break;const x=draft[i];if(!x.g||!x.k)continue;
+  const minG=ratio>0.45?x.g*0.7:x.g*0.25,kPerG=x.k/x.g,cut=Math.min(x.g-minG,need/kPerG);
+  const g=Math.max(0,Math.floor((x.g-cut)/5)*5);need-=(x.g-g)*kPerG;draft[i]=portion(per100(x),g,x.src);
+ }
+ draft=draft.filter(x=>x.g>0);renderDraft();snap();
+ if(need>0)toast('Nu intră complet în țintă fără să tai din proteine. Poți înregistra masa oricum.');
+}
+function eat(){
+ if(!draft.length)return;
+ const md=$('mealDay').value||cur,now=new Date();
+ day(md).meals.push({id:uid(),n:$('mealName').value,time:md===today()?pad(now.getHours())+':'+pad(now.getMinutes()):'',items:draft.map(x=>({...x}))});
+ draft=[];saveDay(md);cur=md;snap();go('azi');toast('Masa a fost înregistrată.');
+}
+
+// ---------- Claude ----------
+let sampleP=null;
+const sampler=()=>sampleP||(sampleP=Promise.resolve(window.claude?.use?.('sample')).catch(()=>null));
+const errMsg=e=>e?.code==='rate_limited'?'Prea multe cereri acum. Încearcă din nou peste un minut.':e?.code==='not_granted'?'Claude nu are acces în această vizualizare.':'Claude nu a putut răspunde acum.';
+const SYS=`Ești asistentul din aplicația Forma. Răspunzi mereu în română, cald, direct și concret.
+Obiectivul utilizatorului este recompoziția corporală: mai puțină grăsime abdominală, păstrarea și creșterea masei musculare, forță. Fără diete drastice.
+Reguli: bazează-te pe dovezi (studii pe oameni, meta-analize), dar nu inventa studii sau citări. Nu inventa date din jurnal; folosește doar ce primești. Zilele neînregistrate nu înseamnă zero calorii. Deosebește estimările de valorile confirmate și spune când datele sunt insuficiente. Nu trage concluzii dintr-o singură zi. Nu pune diagnostice; pentru probleme de sănătate trimite la medic. Nu recomanda înfometare, sărit peste mese sau compensare prin sport. Nu modifica planul: doar propune, utilizatorul aprobă. Text simplu, fără markdown greu, liste scurte cu liniuță.`;
+function context(days=14){
+ const p=S.profile,g=P(),out=[];
+ for(let i=days-1;i>=0;i--){
+  const d=addD(today(),-i);if(!has(d))continue;const x=S.days[d],tot=dayTot(d);
+  out.push({data:d,mese_inregistrate:x.meals.length,kcal:logged(d)?r0(tot.k):null,proteine:logged(d)?r0(tot.p):null,carbo:logged(d)?r0(tot.c):null,grasimi:logged(d)?r0(tot.f):null,
+   mese:x.meals.map(m=>m.n+': '+m.items.map(it=>it.n+' '+r0(it.g)+'g'+(it.src==='estimare'?' (estimat)':'')).join(', ')),
+   apa_ml:x.water||null,odihna:x.rest||false,
+   serii:(x.sets||[]).map(s=>`${s.ex} (${s.grp}) ${s.kg}kg x ${s.r}${s.rir!=null?' RIR '+s.rir:''}`),
+   cardio:(x.cardio||[]).map(c=>`${c.type} ${c.min} min${c.speed?' '+c.speed+'km/h':''}${c.incl?' incl '+c.incl+'%':''}${c.rpe?' efort '+c.rpe:''}`),
+   masuratori:x.body||{}});
+ }
+ return{profil:{sex:p.sex,varsta:p.age,inaltime_cm:p.h,greutate_kg:p.w},program:g?{nume:g.name,tip:g.mode==='obs'?'observare fara limita de calorii':'cu tinte',start:g.start,sfarsit:g.end,tinte:T(),antrenamente_pe_sapt:g.wo,cardio_min_pe_sapt:g.ca,greutate_initiala:g.w0,talie_initiala:g.t0,obiectiv:g.goal}:'neconfigurat',azi:today(),ora:new Date().getHours(),jurnal:out};
+}
+$('parse').onclick=async()=>{
+ const q=$('freeText').value.trim();if(!q){$('freeText').focus();return}
+ const s=await sampler();if(!s){$('parseMsg').textContent='Claude nu e disponibil aici. Folosește „Din listă”.';return}
+ $('parse').disabled=true;$('parseMsg').textContent='Claude citește masa…';
+ const foods=allFoods();
+ try{
+  const v=await s.json(`Utilizatorul a scris în română ce a mâncat: """${q}"""
+Tabelul aplicației (index: denumire, valori la 100 g):
+${foods.map((f,i)=>i+': '+f.n).join('\n')}
+Sarcina: împarte textul în alimente. Pentru fiecare dă cantitatea în grame (convertește bucăți, felii, linguri, lingurițe, căni în grame realiste; ex. 1 ou ≈ 50 g, 1 felie pâine ≈ 30 g, 1 linguriță zahăr ≈ 5 g, 1 lingură miere ≈ 20 g, o cafea cu lapte ≈ 50 ml lapte). Dacă alimentul există în tabel, dă indexul și NU da valori. Doar dacă nu există, dă o estimare per 100 g. Dacă lipsește o informație importantă (cantitate, tip), scrie o întrebare scurtă.
+Răspunde DOAR cu JSON: {"alimente":[{"text":"cum a scris","index":număr sau null,"grame":număr,"estimare_100g":null sau {"nume":"...","kcal":n,"proteine":n,"carbo":n,"grasimi":n},"intrebare":null sau "..."}]}`,{modelTier:'default'});
+  const qs=[];let n=0;
+  for(const a of (v.alimente||[])){
+   const g=+a.grame;if(!(g>0))continue;
+   if(a.index!=null&&foods[+a.index]){const f=foods[+a.index];draft.push(portion(f,g,f.custom?'etichetă':'tabel'));n++}
+   else if(a.estimare_100g){const e=a.estimare_100g;draft.push(portion({n:String(e.nume||a.text).slice(0,60),k:+e.kcal||0,p:+e.proteine||0,c:+e.carbo||0,f:+e.grasimi||0,fi:0},g,'estimare'));n++}
+   if(a.intrebare)qs.push(String(a.intrebare));
+  }
+  $('parseMsg').textContent=n?`Am adăugat ${n} alimente în simulare. Verifică gramajele în tabel.`+(qs.length?' De verificat: '+qs.join(' '):''):'Nu am recunoscut alimente. Încearcă mai detaliat sau folosește „Din listă”.';
+  if(n){$('freeText').value='';renderDraft();snap();if(innerWidth<760)$('draftCard').scrollIntoView({behavior:'smooth'})}
+ }catch(e){$('parseMsg').textContent=errMsg(e)}
+ $('parse').disabled=false;
+};
+async function altMeal(){
+ const s=await sampler();if(!s){$('altOut').textContent='Claude nu e disponibil aici.';return}
+ const md=$('mealDay').value||cur,t=T(),tot=dayTot(md);
+ $('alt').disabled=true;$('altOut').textContent='Claude se gândește…';
+ try{await s(SYS+`\n\nUtilizatorul simulează masa: ${draft.map(x=>x.n+' '+r0(x.g)+'g').join(', ')} (${r0(sum(draft).k)} kcal, ${r0(sum(draft).p)} g proteine). Până acum azi: ${r0(tot.k)} kcal, ${r0(tot.p)} g proteine. Ținte: ${t?JSON.stringify(t):'nestabilite'} (0 = fără țintă). Propune o variantă ajustată a acestei mese (aceleași alimente, alte gramaje) și o alternativă diferită, cu kcal și proteine pentru fiecare. Scurt.`,{modelTier:'default',onText:({text})=>{$('altOut').textContent=text}})}
+ catch(e){$('altOut').textContent=errMsg(e)}
+ $('alt').disabled=false;
+}
+$('suggest').onclick=async()=>{
+ const s=await sampler();if(!s){$('sugOut').textContent='Claude nu e disponibil aici.';return}
+ const t=T(),tot=dayTot(cur);
+ $('suggest').disabled=true;$('sugOut').textContent='Claude se gândește…';
+ try{await s(SYS+`\n\nAzi utilizatorul a mâncat ${r0(tot.k)} kcal și ${r0(tot.p)} g proteine. Ținte: ${t?JSON.stringify(t):'nestabilite'} (0 = fără țintă de calorii, perioadă de observare). Ora ${new Date().getHours()}. Mâncare obișnuită pentru el: ouă, brânză, șuncă, iaurt grecesc, banane, miere, nuci, pui cu orez și legume. Whey îi provoacă disconfort, fibrele multe îi dau constipație, are uneori balonare. Propune 2 variante concrete pentru masa următoare, cu gramaje, kcal și proteine.`,{modelTier:'default',onText:({text})=>{$('sugOut').textContent=text}})}
+ catch(e){$('sugOut').textContent=errMsg(e)}
+ $('suggest').disabled=false;
+};
+
+// ---------- SALA ----------
+const EXS=['Împins cu gantere','Împins cu bara','Împins înclinat cu gantere','Fluturări','Flotări la paralele','Tracțiuni','Ramat cu bara','Ramat cu gantera','Helcometru','Îndreptări','Îndreptări românești','Genuflexiuni','Presă picioare','Fandări','Extensii cvadriceps','Flexii femurali','Hip thrust','Împins deasupra capului','Ridicări laterale','Face pull','Flexii biceps','Extensii triceps','Ridicări pe vârfuri','Plank','Crunch la scripete'];
+function renderSala(){
+ $('salaTitle').textContent=(cur===today()?'Azi, ':'')+fmtD(cur);
+ const d=S.days[cur]||blank(),sets=d.sets||[];
+ $('restDay').textContent=d.rest?'Anulează ziua de odihnă':'Zi de odihnă';
+ $('repG').textContent=$('exG').value.toLowerCase();
+ if(!sets.length)$('sets').innerHTML=d.rest?'<p class="mute">Zi de odihnă.</p>':'<p class="mute">Nicio serie azi.</p>';
+ else{
+  const by={};sets.forEach((s,i)=>(by[s.ex]=by[s.ex]||[]).push({...s,i}));
+  const vol=sets.reduce((a,s)=>a+s.kg*s.r,0);
+  $('sets').innerHTML=Object.entries(by).map(([ex,arr])=>`<h3 style="margin-top:10px">${esc(ex)} <span class="mute">· ${esc(arr[0].grp)}</span></h3><table><thead><tr><th>Serie</th><th class="n">Kg</th><th class="n">Rep.</th><th class="n">RIR</th><th></th></tr></thead><tbody>${arr.map((s,j)=>`<tr><td>${j+1}</td><td class="n">${r1(s.kg)}</td><td class="n">${r0(s.r)}</td><td class="n">${s.rir??'—'}</td><td class="n"><button class="sm ghost" data-ds="${s.i}">Șterge</button></td></tr>`).join('')}</tbody></table>`).join('')+`<p class="mute">Volum total: ${r0(vol).toLocaleString('ro-RO')} kg · ${sets.length} serii</p>`;
+  $('sets').querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ds,g=day(cur).sets.splice(i,1)[0];saveDay(cur);renderSala();toast('Seria a fost ștearsă.',()=>{day(cur).sets.splice(i,0,g);saveDay(cur);renderSala()})});
+ }
+ const ca=d.cardio||[];
+ $('cardio').innerHTML=ca.length?`<table class="stack"><thead><tr><th>Activitate</th><th class="n">Min</th><th class="n">Viteză</th><th class="n">Incl.</th><th class="n">Efort</th><th></th></tr></thead><tbody>${ca.map((c,i)=>`<tr><td>${esc(c.type)}</td><td class="n">${r0(c.min)}</td><td class="n">${c.speed??''}</td><td class="n">${c.incl??''}</td><td class="n">${c.rpe??''}</td><td class="n"><button class="sm ghost" data-dc="${i}">Șterge</button></td></tr>`).join('')}</tbody></table>`:'';
+ $('cardio').querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dc,g=day(cur).cardio.splice(i,1)[0];saveDay(cur);renderSala();toast('Cardio șters.',()=>{day(cur).cardio.splice(i,0,g);saveDay(cur);renderSala()})});
+ // recorduri
+ const best={};
+ Object.keys(S.days).sort().forEach(dd=>(S.days[dd].sets||[]).forEach(s=>{const e=s.kg*(1+s.r/30),k=norm(s.ex);
+  if(!best[k])best[k]={n:s.ex,grp:s.grp,first:e,best:e,bestD:dd,kg:s.kg,r:s.r,last:e,lastD:dd};
+  else{if(e>best[k].best)Object.assign(best[k],{best:e,bestD:dd,kg:s.kg,r:s.r});if(dd!==best[k].lastD){best[k].last=e;best[k].lastD=dd}else best[k].last=Math.max(best[k].last,e)}}));
+ const arr=Object.values(best);
+ $('exList').innerHTML=[...new Set([...arr.map(x=>x.n),...EXS])].map(n=>`<option value="${esc(n)}">`).join('');
+ $('prs').innerHTML=arr.length?`<table class="stack"><thead><tr><th>Exercițiu</th><th class="n">Cel mai bun set</th><th class="n">1RM estimat</th><th class="n">Progres</th></tr></thead><tbody>${arr.map(x=>{const g=(x.best/x.first-1)*100;return `<tr><td>${esc(x.n)} <span class="mute">${esc(x.grp)}</span></td><td class="n">${r1(x.kg)} kg × ${r0(x.r)} <span class="mute">${esc(fmtS(x.bestD))}</span></td><td class="n">${r1(x.best)} kg</td><td class="n" style="color:${g>0?'var(--ok)':''}">${g>0?'+':''}${r1(g)}%</td></tr>`}).join('')}</tbody></table>`:'<p class="mute">Recordurile apar după primele antrenamente înregistrate.</p>';
+}
+$('exG').onchange=()=>$('repG').textContent=$('exG').value.toLowerCase();
+$('exN').addEventListener('change',()=>{const n=norm($('exN').value.trim());for(const dd of Object.keys(S.days).sort().reverse()){const s=(S.days[dd].sets||[]).filter(x=>norm(x.ex)===n);if(s.length){$('exG').value=s[0].grp;$('exKg').value=s[0].kg;$('repG').textContent=s[0].grp.toLowerCase();break}}});
+$('exAdd').onclick=()=>{
+ const ex=$('exN').value.trim(),kg=+$('exKg').value||0,r=+$('exR').value,rir=num($('exRir').value);
+ if(!ex){$('exN').focus();return}if(!(r>0)){$('exR').focus();return}
+ const d=day(cur);d.sets.push({id:uid(),ex,grp:$('exG').value,kg,r,rir});d.rest=false;saveDay(cur);$('exR').value='';$('exRir').value='';renderSala();$('exKg').focus();
+};
+$('repeatWo').onclick=()=>{
+ const g=$('exG').value;
+ for(const dd of Object.keys(S.days).sort().reverse()){if(dd>=cur)continue;const s=(S.days[dd].sets||[]).filter(x=>x.grp===g);
+  if(s.length){const d=day(cur);d.sets.push(...s.map(x=>({...x,id:uid()})));d.rest=false;saveDay(cur);renderSala();toast(`Am copiat ${s.length} serii din ${fmtD(dd)}. Modifică ce faci diferit azi.`,()=>{d.sets=d.sets.slice(0,d.sets.length-s.length);saveDay(cur);renderSala()});return}}
+ toast(`Nu am găsit un antrenament anterior de ${g.toLowerCase()}.`);
+};
+$('restDay').onclick=()=>{const d=day(cur);d.rest=!d.rest;saveDay(cur);renderSala()};
+$('caAdd').onclick=()=>{
+ const min=+$('caM').value;if(!(min>0)){$('caM').focus();return}
+ day(cur).cardio.push({id:uid(),type:$('caT').value.trim()||'Cardio',min,speed:num($('caV').value),incl:num($('caI').value),dist:num($('caD').value),rpe:num($('caE').value),hr:num($('caH').value)});
+ saveDay(cur);['caT','caM','caV','caI','caD','caE','caH'].forEach(i=>$(i).value='');renderSala();
+};
+
+// ---------- PROGRES ----------
+const BODY=[['bW','w'],['bT','t'],['bS','s'],['bSq','sq'],['bE','en'],['bR','rec'],['bD','dig']];
+function renderProgres(){
+ $('corpDay').textContent='· '+fmtD(cur);
+ const b=S.days[cur]?.body||{};
+ BODY.forEach(([i,k])=>{if(document.activeElement!==$(i))$(i).value=b[k]??''});
+ drawChart();renderWeek();
+}
+$('bSave').onclick=()=>{
+ const b={};BODY.forEach(([i,k])=>{const v=$(i).value;b[k]=k==='dig'?v.trim():num(v)});
+ day(cur).body=b;saveDay(cur);$('bMsg').textContent='Salvat.';setTimeout(()=>$('bMsg').textContent='',2500);
+ if(b.w&&cur>=(S.profile.wDate||'')){S.profile.w=b.w;S.profile.wDate=cur;saveProfile()}
+ drawChart();renderWeek();
+};
+$('chSeg').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;chartKey=b.dataset.c;$('chSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawChart()});
+function series(){
+ const ds=Object.keys(S.days).sort();
+ const get={w:d=>S.days[d].body?.w,t:d=>S.days[d].body?.t,p:d=>logged(d)?dayTot(d).p:null,k:d=>logged(d)?dayTot(d).k:null,ca:d=>(S.days[d].cardio||[]).reduce((a,c)=>a+(+c.min||0),0)||null}[chartKey];
+ return ds.map(d=>({d,v:get(d)})).filter(x=>x.v!=null&&x.v!==0);
+}
+function drawChart(){
+ const svg=$('chart');if($('v-progres').hidden)return;
+ const W=svg.clientWidth||600,H=230,pl=40,pr=16,pt=16,pb=28;
+ const pts=series(),unit={w:' kg',t:' cm',p:' g',k:' kcal',ca:' min'}[chartKey];
+ if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Ai nevoie de date din cel puțin două zile.</text>`;$('chartNote').textContent='';return}
+ const t0=parse(pts[0].d),span=Math.max(1,parse(pts.at(-1).d)-t0);
+ let lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v));const padv=(hi-lo)*0.15||1;lo-=padv;hi+=padv;
+ const tg=T();const ref=chartKey==='p'?tg?.p:chartKey==='k'?tg?.k:null;
+ if(ref){lo=Math.min(lo,ref*0.95);hi=Math.max(hi,ref*1.05)}
+ const X=d=>pl+(parse(d)-t0)/span*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+ const col={w:'var(--p)',t:'var(--accInk)',p:'var(--p)',k:'var(--c)',ca:'var(--accInk)'}[chartKey];
+ const ticks=[lo+(hi-lo)*0.1,(lo+hi)/2,hi-(hi-lo)*0.1];
+ svg.innerHTML=ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end">${r1(v)}</text>`).join('')
+ +(ref?`<line x1="${pl}" x2="${W-pr}" y1="${Y(ref)}" y2="${Y(ref)}" stroke="var(--mute)" stroke-dasharray="5 4"/><text x="${W-pr}" y="${Y(ref)-5}" text-anchor="end">țintă ${r0(ref)}</text>`:'')
+ +`<polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p=>X(p.d)+','+Y(p.v)).join(' ')}"/>`
+ +pts.map(p=>`<circle cx="${X(p.d)}" cy="${Y(p.v)}" r="3" fill="${col}"><title>${esc(fmtS(p.d))}: ${r1(p.v)}${unit}</title></circle>`).join('')
+ +`<text x="${pl}" y="${H-8}">${esc(fmtS(pts[0].d))}</text><text x="${W-pr}" y="${H-8}" text-anchor="end">${esc(fmtS(pts.at(-1).d))}</text>`;
+ const dv=pts.at(-1).v-pts[0].v;
+ let note=`De la ${fmtS(pts[0].d)}: ${dv>0?'+':''}${r1(dv)}${unit}.`;
+ if(chartKey==='w')note+=' Greutatea care stă pe loc nu înseamnă stagnare: în recompoziție contează și talia, și forța.';
+ if(chartKey==='t'&&dv<0)note+=' Talia scade: semn bun.';
+ $('chartNote').textContent=note;
+}
+const ro=new ResizeObserver(()=>drawChart());ro.observe($('chart'));
+function weekStats(){
+ const t=T(),ds=[...Array(7)].map((_,i)=>addD(today(),-6+i)),lg=ds.filter(logged);
+ const avg=k=>lg.length?lg.reduce((a,d)=>a+dayTot(d)[k],0)/lg.length:0;
+ const wo=ds.filter(d=>(S.days[d]?.sets||[]).length).length;
+ const ca=ds.reduce((a,d)=>a+(S.days[d]?.cardio||[]).reduce((b,c)=>b+(+c.min||0),0),0);
+ const vol=ds.reduce((a,d)=>a+(S.days[d]?.sets||[]).reduce((b,s)=>b+s.kg*s.r,0),0);
+ const ws=ds.map(d=>S.days[d]?.body?.w).filter(Boolean),ts=ds.map(d=>S.days[d]?.body?.t).filter(Boolean),sl=ds.map(d=>S.days[d]?.body?.s).filter(Boolean);
+ return{lg:lg.length,k:avg('k'),p:avg('p'),inT:t?lg.filter(d=>status(d)==='ok').length:0,wo,ca,vol,dw:ws.length>1?ws.at(-1)-ws[0]:null,dt:ts.length>1?ts.at(-1)-ts[0]:null,sl:sl.length?sl.reduce((a,b)=>a+b,0)/sl.length:null};
+}
+function renderWeek(){
+ const s=weekStats(),t=T(),g=P();
+ const tile=(l,v,sub)=>`<div class="tile"><span class="mute">${l}</span><b>${v}</b><span class="mute">${sub||''}</span></div>`;
+ $('week').innerHTML=[
+  tile('Calorii medii',s.lg?r0(s.k):'—',`din ${s.lg} zile înregistrate`+(t?.k?` · țintă ${r0(t.k)}`:'')),
+  tile('Proteine medii',s.lg?r0(s.p)+' g':'—',t?'țintă '+r0(t.p)+' g':''),
+  tile('Zile în țintă',`${s.inT}/${s.lg}`,'doar zilele înregistrate'),
+  tile('Antrenamente',`${s.wo}${g?.wo?'/'+g.wo:''}`,s.vol?'volum '+r0(s.vol).toLocaleString('ro-RO')+' kg':''),
+  tile('Cardio',s.ca+' min',g?.ca?'țintă '+g.ca+' min':''),
+  tile('Greutate',s.dw==null?'—':(s.dw>0?'+':'')+r1(s.dw)+' kg','în ultimele 7 zile'),
+  tile('Talie',s.dt==null?'—':(s.dt>0?'+':'')+r1(s.dt)+' cm','în ultimele 7 zile'),
+  tile('Somn mediu',s.sl?r1(s.sl)+' h':'—','')
+ ].join('');
+}
+$('anRun').onclick=async()=>{
+ const s=await sampler();if(!s){$('anOut').textContent='Analiza cu Claude nu e disponibilă aici.';return}
+ $('anRun').disabled=true;$('anOut').textContent='Claude analizează…';$('anProp').innerHTML='';
+ try{
+  const v=await s.json(SYS+`\n\nDate (JSON):\n${JSON.stringify(context(14))}\n\nFă raportul săptămânal (ultimele 7 zile, cu cele 7 dinainte ca termen de comparație): calorii și proteine medii pe zilele înregistrate, zile incomplete sau lipsă, antrenamente, minute de cardio, greutate și talie, forță (seriile), somn și recuperare, digestie. Spune ce merge, ce nu și 3 acțiuni concrete pentru săptămâna viitoare. Dacă programul e de observare și ai cel puțin 7 zile bine înregistrate, poți propune primele ținte. Propune ținte noi doar dacă datele chiar justifică. Răspunde DOAR cu JSON: {"raport":"text","propunere":null sau {"kcal":n,"proteine":n,"carbo":n,"grasimi":n,"cardio_min_sapt":n,"motiv":"scurt"}}`,{modelTier:'complex'});
+  $('anOut').textContent=String(v.raport||'');
+  const p=v.propunere;
+  if(p&&+p.kcal>0){
+   $('anProp').innerHTML=`<div class="alert warn"><b>Claude propune:</b> ${r0(p.kcal)} kcal, ${r0(p.proteine)} g proteine, ${r0(p.carbo)} g carbo, ${r0(p.grasimi)} g grăsimi${p.cardio_min_sapt?`, ${r0(p.cardio_min_sapt)} min cardio pe săptămână`:''}.<div id="why" style="margin-top:6px"></div><div class="row" style="margin-top:10px"><button class="pri" id="ok">Aprob</button><button class="ghost" id="no">Păstrez programul actual</button></div></div>`;
+   $('why').textContent=String(p.motiv||'');
+   $('ok').onclick=()=>{const g=S.profile.prog||(S.profile.prog={start:today(),end:addD(today(),29),name:'Program',wo:5,ca:150,tol:100});Object.assign(g,{mode:'t',k:r0(p.kcal),p:r0(p.proteine),c:r0(p.carbo),f:r0(p.grasimi)});if(p.cardio_min_sapt)g.ca=r0(p.cardio_min_sapt);log('propus de Claude, aprobat: '+String(p.motiv||'').slice(0,140));saveProfile();$('anProp').innerHTML='<div class="alert ok">Aprobat. Țintele noi sunt active de azi.</div>';renderAll()};
+   $('no').onclick=()=>{$('anProp').innerHTML='<p class="mute">Ai păstrat programul actual.</p>'};
+  }
+ }catch(e){$('anOut').textContent=errMsg(e)}
+ $('anRun').disabled=false;
+};
+
+// ---------- CLAUDE CHAT ----------
+const CHIPS=['Ce am mâncat azi?','Câte proteine mai am de luat?','Ce pot mânca la masa următoare?','Analizează alimentația din ultima săptămână','Cum am progresat la piept?','Fă-mi un meniu pentru mâine'];
+$('chips').innerHTML=CHIPS.map(c=>`<button type="button">${esc(c)}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('chatIn').value=b.textContent;$('chatForm').requestSubmit()}});
+function renderChat(){
+ const box=$('chatBox');
+ box.innerHTML=S.chat.length?S.chat.map(m=>`<div class="msg ${m.r==='user'?'u':'a'}">${esc(m.t)}</div>`).join(''):'<p class="mute">Întreabă orice despre mese, sală sau progres.</p>';
+ box.scrollTop=box.scrollHeight;
+}
+let busy=false;
+$('chatForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(busy)return;
+ const q=$('chatIn').value.trim();if(!q)return;
+ const s=await sampler();if(!s){toast('Claude nu e disponibil în această vizualizare.');return}
+ busy=true;$('chatSend').disabled=true;$('chatIn').value='';
+ S.chat.push({r:'user',t:q});renderChat();
+ const el=document.createElement('div');el.className='msg a';el.textContent='Claude scrie…';$('chatBox').appendChild(el);$('chatBox').scrollTop=1e9;
+ const hist=S.chat.slice(-16).map(m=>({role:m.r,content:m.t}));
+ while(hist.length&&hist[0].role!=='user')hist.shift();
+ hist[0]={role:'user',content:SYS+'\n\nDatele utilizatorului (JSON):\n'+JSON.stringify(context(14))+'\n\nMesajul utilizatorului:\n'+hist[0].content};
+ try{const res=await s(hist,{modelTier:'default',cache:false,onText:({text})=>{el.textContent=text;$('chatBox').scrollTop=1e9}});S.chat.push({r:'assistant',t:res.text})}
+ catch(err){S.chat.push({r:'assistant',t:errMsg(err)})}
+ S.chat=S.chat.slice(-60);save('chat',{m:S.chat});renderChat();
+ busy=false;$('chatSend').disabled=false;
+});
+$('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();$('chatForm').requestSubmit()}});
+$('chatClear').onclick=()=>{const old=S.chat;S.chat=[];save('chat',{m:[]});renderChat();toast('Discuția a fost ștearsă.',()=>{S.chat=old;save('chat',{m:old});renderChat()})};
+
+// ---------- PROGRAM ----------
+const PF=[['pSex','sex'],['pAge','age'],['pH','h'],['pW','w'],['pAct','act']];
+const GF=[['gName','name'],['gMode','mode'],['gStart','start'],['gEnd','end'],['tK','k'],['tP','p'],['tC','c'],['tF','f'],['gWo','wo'],['gCa','ca'],['gTol','tol'],['gW0','w0'],['gT0','t0'],['gGoal','goal']];
+function renderPlan(){
+ const p=S.profile,g=P()||{};
+ PF.forEach(([i,k])=>{if(p[k]!=null&&document.activeElement!==$(i))$(i).value=p[k]});
+ if(!P()){if(!$('gStart').value)$('gStart').value=today();if(!$('gEnd').value)$('gEnd').value=addD($('gStart').value,29);if(!$('gW0').value&&p.w)$('gW0').value=p.w}
+ else GF.forEach(([i,k])=>{if(document.activeElement!==$(i))$(i).value=g[k]??''});
+ modeUI();
+ $('hist').innerHTML=(p.hist||[]).length?(p.hist||[]).slice().reverse().map(h=>`<div class="meal"><b>${esc(fmtS(h.d))}</b> · ${h.mode==='obs'?'observare':esc(r0(h.k))+' kcal'}, ${esc(r0(h.p))} g P${h.mode==='t'?`, ${esc(r0(h.c))} g C, ${esc(r0(h.f))} g G`:''} · <span class="mute">${esc(h.why)}</span></div>`).join(''):'Nicio modificare încă.';
+ const start=g.start||today(),len=planLen();
+ $('planTitle').textContent=g.name?`${g.name} · ${len} zile`:`Zilele programului`;
+ let h='';
+ for(let i=0;i<len;i++){const d=addD(start,i),st=status(d),k=logged(d)?r0(dayTot(d).k):'';
+  h+=`<button class="day ${st} ${d===today()?'today':''}" data-d="${d}" aria-label="Ziua ${i+1}, ${esc(fmtD(d))}"><b>${i+1}</b>${k?k:esc(fmtS(d))}</button>`}
+ $('days').innerHTML=h;
+}
+function modeUI(){const obs=$('gMode').value==='obs';['tK','tC','tF'].forEach(i=>{$(i).disabled=obs;$(i).placeholder=obs?'în observare':''})}
+$('gMode').onchange=modeUI;
+$('gStart').onchange=()=>{if($('gStart').value&&(!$('gEnd').value||$('gEnd').value<$('gStart').value))$('gEnd').value=addD($('gStart').value,29)};
+$('days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){cur=b.dataset.d;go('azi')}});
+$('calc').onclick=()=>{
+ const sex=$('pSex').value,age=+$('pAge').value,h=+$('pH').value,w=+$('pW').value,act=+$('pAct').value;
+ if(!(age>0&&h>0&&w>0)){$('calcOut').textContent='Completează vârsta, înălțimea și greutatea.';return}
+ Object.assign(S.profile,{sex,age,h,w,act});saveProfile();
+ const bmr=10*w+6.25*h-5*age+(sex==='m'?5:-161),tdee=bmr*act,k=Math.round(tdee*0.85/10)*10;
+ const p=Math.round(Math.min(180,Math.max(150,w*1.8))),f=Math.round(w*0.85),c=Math.max(0,Math.round((k-p*4-f*9)/4));
+ $('calcOut').textContent=`Menținere estimată: ~${r0(tdee)} kcal. Pentru recompoziție, un deficit mic (~15%) ar fi ~${k} kcal: ${p} g proteine, ${c} g carbo, ${f} g grăsimi. E doar un punct de plecare: dacă vrei, pornește întâi cu observare și ajustează după date.`;
+ if(!$('gW0').value)$('gW0').value=w;
+ $('tK').value=k;$('tP').value=p;$('tC').value=c;$('tF').value=f;
+};
+function log(why){const g=P();S.profile.hist=[...(S.profile.hist||[]),{d:today(),mode:g.mode,k:g.k,p:g.p,c:g.c,f:g.f,why}]}
+$('saveProg').onclick=()=>{
+ const g={};GF.forEach(([i,k])=>{const v=$(i).value;g[k]=['name','mode','start','end','goal'].includes(k)?v:num(v)});
+ if(!g.start)g.start=today();if(!g.end||g.end<g.start)g.end=addD(g.start,29);
+ if(!(g.p>0)){$('tP').focus();$('progMsg').textContent='Pune ținta de proteine.';return}
+ if(g.mode==='t'&&!(g.k>0)){$('tK').focus();$('progMsg').textContent='Pune ținta de calorii sau alege observare.';return}
+ const old=P();g.tol=g.tol||100;
+ S.profile.prog=g;
+ const changed=!old||['mode','k','p','c','f'].some(k=>old[k]!==g[k]);
+ if(changed)log(old?'modificat manual':'program nou');
+ saveProfile();$('progMsg').textContent='Salvat.';setTimeout(()=>$('progMsg').textContent='',2500);renderAll();
+};
+
+
+// ---------- backup ----------
+$('bkOut').onclick=async()=>{
+ const o={app:'forma',v:1,at:new Date().toISOString(),data:{}};
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(LS))o.data[k.slice(LS.length)]=lsGet(k.slice(LS.length))}
+ const name='forma-backup-'+today()+'.json',txt=JSON.stringify(o);
+ const file=new File([txt],name,{type:'application/json'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Backup Forma'});$('bkMsg').textContent='Backup trimis.';return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
+ $('bkMsg').textContent='Backup salvat: '+name;
+};
+$('bkIn').onclick=()=>$('bkFile').click();
+$('bkFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const o=JSON.parse(await f.text());if(o.app!=='forma'||!o.data)throw 0;
+  for(const k in o.data)lsSet(k,o.data[k]);
+  S={profile:{},days:{},chat:[]};loadLocal();renderAll();$('bkMsg').textContent='Backup încărcat ('+Object.keys(o.data).filter(k=>k.startsWith('d-')).length+' zile).';
+ }catch(err){$('bkMsg').textContent='Fișierul nu e un backup Forma.'}
+ e.target.value='';
+};
+// ---------- pornire ----------
+function renderAll(){
+ const g=P(),t=T();
+ $('sub').textContent=g?`${g.name||'Program'} · ${t.k?r0(t.k)+' kcal · ':'observare · '}${r0(t.p)} g proteine`:'Jurnal personal de recompoziție';
+ if(!$('mealDay').value)$('mealDay').value=cur;
+ ({azi:renderAzi,mese:renderDraft,sala:renderSala,progres:renderProgres,claude:renderChat,plan:renderPlan})[tab]();
+}
+$('mealDay').onchange=renderDraft;$('mealName').onchange=()=>{renderDraft();snap()};
+function snap(){window.claude?.hot?.snapshot?.(()=>({draft,tab,cur,meal:$('mealName').value,free:$('freeText').value}))}
+$('freeText').addEventListener('input',snap);
+function start(d){
+ loadLocal();
+ if(d&&d.draft){draft=d.draft;cur=d.cur||today();if(d.meal)$('mealName').value=d.meal;if(d.free)$('freeText').value=d.free}
+ const h=location.hash.slice(1);
+ go(TABS.some(x=>x[0]===h)?h:(d?.tab||(P()?'azi':'plan')));
+ loadRemote();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
